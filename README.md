@@ -23,7 +23,7 @@ VehicleVision nhận một video giao thông ghi sẵn từ camera cố định 
 - [x] Theo dõi phương tiện (ByteTrack)
 - [x] Đếm lượt vượt vạch
 - [x] Xuất tệp thống kê CSV/JSON
-- [ ] Kiểm thử logic đếm
+- [x] Kiểm thử logic đếm
 - [ ] Đánh giá độ chính xác và tốc độ
 
 ## Công nghệ
@@ -46,6 +46,8 @@ VehicleVision/
 ├── main.py            # chương trình chính: xử lý video
 ├── counter.py         # logic đếm lượt vượt vạch
 ├── test_yolo.py       # kiểm tra nhanh mô hình trên ảnh mẫu
+├── tests/
+│   └── test_counter.py  # unit test cho logic đếm
 ├── requirements.txt
 ├── docs/
 │   ├── DESIGN.md      # kiến trúc, quyết định kỹ thuật, thuật toán đếm
@@ -106,6 +108,12 @@ Mỗi lần chạy ghi năm tệp vào thư mục kết quả (chạy lại cùn
 Chương trình đọc lại video đầu ra để xác nhận đủ số khung. Thông tin in ra gồm thiết bị xử lý (CUDA/CPU), từng lượt vượt vạch, số khung đọc và ghi, thời gian xử lý, FPS, số dòng track, số ID khác nhau và số lượt đếm theo loại xe. Số ID khác nhau không phải số xe đã đếm.
 
 `test_yolo.py` chạy mô hình trên một ảnh mẫu để kiểm tra nhanh môi trường.
+
+Unit test cho logic đếm chạy trên tọa độ tổng hợp, không cần mô hình hay GPU:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest tests -v
+```
 
 ## Dữ liệu
 
