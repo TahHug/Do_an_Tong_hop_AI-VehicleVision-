@@ -85,9 +85,16 @@ Dấu của tích có hướng cho biết `p` nằm ở phía nào của vạch.
 1. `side == 0` (chạm vạch hoặc trong vùng đệm): giữ nguyên trạng thái.
 2. ID chưa có `last_side`: ghi nhận vị trí, chưa đếm.
 3. `side` ngược dấu `last_side`: nếu đoạn `last_point → p` cắt đoạn vạch hữu hạn và ID chưa được đếm thì tạo một sự kiện. Nếu phương tiện đi vòng qua đầu mút vạch thì không đếm. Trong cả hai trường hợp, trạng thái được cập nhật.
-4. ID vắng mặt không quá `max_gap_frames` khung rồi xuất hiện lại: vẫn xét đoạn nối hai vị trí quan sát. Vắng lâu hơn: trạng thái được đặt lại.
+4. ID vắng mặt không quá `max_gap_frames` khung rồi xuất hiện lại: vẫn xét đoạn nối hai vị trí quan sát. Vắng lâu hơn: vị trí (`last_side`, `last_point`) được đặt lại, còn trạng thái đã đếm và lịch sử lớp được giữ để một ID không bao giờ bị đếm hai lần.
 5. Mỗi ID một sự kiện; các lần vượt lại sau đó chỉ được ghi nhận (`recrossings`), không cộng vào tổng.
 6. Lớp của sự kiện là lớp xuất hiện nhiều nhất trong lịch sử của track đến lúc vượt vạch; nếu bằng nhau, lấy lớp gần nhất.
+
+**Kiểm tra cắt đoạn vạch hữu hạn.** Khi `last_point` = `p` và điểm mới `q` nằm ở hai phía của đường thẳng `ab`, đoạn `p → q` cắt đoạn `a–b` khi và chỉ khi `a` và `b` không cùng phía của đường thẳng `pq`, tức `cross(q − p, a − p) · cross(q − p, b − p) ≤ 0`.
+
+| Tham số | Mặc định | Lý do |
+| --- | --- | --- |
+| `margin_px` | 5 | Giá trị khởi đầu, đủ lớn hơn dao động nhỏ của khung bao trên video phát triển. |
+| `max_gap_frames` | 30 | Bằng `track_buffer` của ByteTrack: track mất quá 30 khung bị xóa nên ID đó không xuất hiện lại. |
 
 **Ảnh hưởng của lỗi tracking:**
 
@@ -108,7 +115,7 @@ Dấu của tích có hướng cho biết `p` nằm ở phía nào của vạch.
 | --- | --- |
 | `tracks.csv` | Mỗi dòng là một track trong một khung hình: `frame`, `time_s`, `track_id`, `class`, `conf`, `x1`, `y1`, `x2`, `y2`. |
 | `events.csv` | Mỗi dòng là một lượt vượt vạch: `frame`, `time_s`, `track_id`, `class`. |
-| `counts.json` | `grand_total`, `by_class` và cấu hình của lần chạy: video, mô hình, `conf`, tracker và tham số tracker, phiên bản thư viện, tọa độ vạch `a`, `b`, `margin_px`, `max_gap_frames`, thời gian xử lý. |
+| `counts.json` | `grand_total`, `by_class`, `recrossings` (số lần vượt lại của ID đã đếm, không cộng vào tổng) và cấu hình của lần chạy: video, mô hình, `conf`, tracker và tham số tracker, phiên bản thư viện, tọa độ vạch `a`, `b`, `margin_px`, `max_gap_frames`, số khung, FPS, thời gian xử lý. |
 
 Kết quả của mỗi lần chạy nằm trong `outputs/<tên video>/` (đổi bằng `--output-dir`), gồm video, các tệp trên và `tracker.yaml`. `frame` được đánh số từ 1 và `time_s = (frame − 1) / FPS`. Tọa độ khung bao tính theo pixel của video gốc. Khung hình không có track không có dòng nào trong `tracks.csv`, và video giữ nguyên khung hình gốc.
 

@@ -21,8 +21,8 @@ VehicleVision nhận một video giao thông ghi sẵn từ camera cố định 
 - [x] Phát hiện phương tiện trên ảnh
 - [x] Phát hiện phương tiện trên video
 - [x] Theo dõi phương tiện (ByteTrack)
-- [ ] Đếm lượt vượt vạch
-- [ ] Xuất tệp thống kê CSV/JSON
+- [x] Đếm lượt vượt vạch
+- [x] Xuất tệp thống kê CSV/JSON
 - [ ] Kiểm thử logic đếm
 - [ ] Đánh giá độ chính xác và tốc độ
 
@@ -44,6 +44,7 @@ Môi trường phát triển: Windows 11, NVIDIA RTX 3050 Ti Laptop GPU (4 GB).
 ```
 VehicleVision/
 ├── main.py            # chương trình chính: xử lý video
+├── counter.py         # logic đếm lượt vượt vạch
 ├── test_yolo.py       # kiểm tra nhanh mô hình trên ảnh mẫu
 ├── requirements.txt
 ├── docs/
@@ -77,27 +78,32 @@ PyTorch bản CUDA được cài trước các thư viện còn lại. Trọng s
 ## Sử dụng
 
 ```powershell
-.\.venv\Scripts\python.exe main.py --video data\videos\dev\day.mp4
+.\.venv\Scripts\python.exe main.py --video data\videos\dev\day.mp4 --line 300 1300 3300 1300
 ```
 
-Thay đường dẫn trong `--video` bằng bất kỳ video nào trong `data/videos/`.
+Thay đường dẫn trong `--video` bằng bất kỳ video nào trong `data/videos/`, và `--line` bằng tọa độ vạch đếm phù hợp với video đó. Tọa độ tính theo pixel của video gốc (gốc ở góc trên bên trái), có thể đọc từ một khung hình của video bằng phần mềm xem ảnh.
 
 | Tham số | Ý nghĩa | Mặc định |
 | --- | --- | --- |
 | `--video` | Video đầu vào (MP4, AVI) | bắt buộc |
+| `--line X1 Y1 X2 Y2` | Hai đầu mút của đoạn vạch đếm | bắt buộc |
+| `--margin-px` | Vùng đệm quanh vạch (pixel) | `5` |
+| `--max-gap-frames` | Số khung tối đa một ID được vắng mà vẫn xét vượt vạch | `30` |
 | `--model` | Tệp trọng số YOLO | `yolo26n.pt` |
 | `--conf` | Ngưỡng confidence để cấp ID mới, trong khoảng (0,1; 1] | `0.35` |
 | `--output-dir` | Thư mục kết quả | `outputs\<tên video>` |
 
-Mỗi lần chạy ghi ba tệp vào thư mục kết quả (chạy lại cùng thư mục sẽ ghi đè):
+Mỗi lần chạy ghi năm tệp vào thư mục kết quả (chạy lại cùng thư mục sẽ ghi đè):
 
 | Tệp | Nội dung |
 | --- | --- |
-| `tracked.mp4` | Video có khung bao, ID, tên lớp và confidence, giữ nguyên độ phân giải và FPS của video gốc |
+| `tracked.mp4` | Video có khung bao, ID, tên lớp và confidence, điểm tham chiếu, vạch đếm và bộ đếm theo loại xe, giữ nguyên độ phân giải và FPS của video gốc |
 | `tracks.csv` | Mỗi dòng là một track trong một khung hình ([docs/DESIGN.md](docs/DESIGN.md), mục 5) |
+| `events.csv` | Mỗi dòng là một lượt vượt vạch |
+| `counts.json` | Tổng số lượt, số lượt theo loại xe và cấu hình của lần chạy, kể cả tọa độ vạch |
 | `tracker.yaml` | Cấu hình ByteTrack của lần chạy |
 
-Chương trình đọc lại video đầu ra để xác nhận đủ số khung. Thông tin in ra gồm thiết bị xử lý (CUDA/CPU), số khung đọc và ghi, thời gian xử lý, FPS, số dòng track và số ID khác nhau. Số ID khác nhau không phải số xe đã đếm.
+Chương trình đọc lại video đầu ra để xác nhận đủ số khung. Thông tin in ra gồm thiết bị xử lý (CUDA/CPU), từng lượt vượt vạch, số khung đọc và ghi, thời gian xử lý, FPS, số dòng track, số ID khác nhau và số lượt đếm theo loại xe. Số ID khác nhau không phải số xe đã đếm.
 
 `test_yolo.py` chạy mô hình trên một ảnh mẫu để kiểm tra nhanh môi trường.
 

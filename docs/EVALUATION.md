@@ -34,8 +34,8 @@ Tập đánh giá gồm một số ít video, nên kết quả mang tính mô t�
 | `dev/rain.mp4` | Phát triển | Highway Vehicle Surveillance Dataset (điều kiện mưa) | 704×432, 30,13 FPS, 194 khung (6,4 s), camera cố định trên cao tốc, mặt đường ướt |
 | `dev/1.avi` | Phát triển | MoVITS (Videos 1, camera 1) | 2456×2054, 25 FPS, 5.589 khung (223,6 s), camera cố định trên cao nhìn xuống nút giao, xe đi nhiều hướng |
 | `eval/movits_3.avi` | Đánh giá | MoVITS (Videos 3, camera 1) | 2456×2054, 25 FPS, 2.182 khung (87,3 s), camera cố định trên cao, đường thẳng nhiều làn dẫn vào vòng xuyến |
-| `eval/movits_6.avi` | Đánh giá | MoVITS (Videos 6, camera 1) | 2456×2054, 25 FPS, 3.023 khung (120,9 s), camera cố định trên cao, đường thẳng hai chiều có vạch qua đường |
 | `eval/oran_back.mp4` | Đánh giá | Vehicles traffic recordings (BackVehcilesTraffic720p) | 1280×720, 25 FPS, 3.336 khung (133,4 s), camera cố định trên cầu vượt nhìn theo chiều xe chạy, đường nhiều làn có xe buýt |
+| `eval/oran_twoway.mp4` | Đánh giá | Vehicles traffic recordings (TwoWayTraffic720p) | 1280×720, 25 FPS, 3.024 khung (121,0 s), camera cố định trên cao, đường hai chiều ngăn bởi dải phân cách có cột đèn, có xe máy và xe buýt |
 
 **Nguồn dữ liệu:**
 
