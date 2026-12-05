@@ -6,3 +6,4 @@ opencv-python==5.0.0.93
 numpy==2.5.2
 PyYAML==6.0.3
 lap==0.5.14
+pytest==9.2.0
