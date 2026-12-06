@@ -28,9 +28,6 @@ bus.jpg
 *.mov
 *.mkv
 
-# Demo output video is committed
-!results/demo/*.mp4
-
 # Datasets and generated results
 data/raw/
 data/processed/

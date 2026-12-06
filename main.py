@@ -161,17 +161,15 @@ def library_versions():
 
 
 def read_video_info(capture):
-    """Lấy FPS, kích thước, số khung từ metadata; FPS sai thì dùng giá trị dự phòng."""
+    """Lấy FPS và số khung từ metadata; FPS sai thì dùng giá trị dự phòng."""
     fps = capture.get(cv2.CAP_PROP_FPS)
-    width = int(capture.get(cv2.CAP_PROP_FRAME_WIDTH))
-    height = int(capture.get(cv2.CAP_PROP_FRAME_HEIGHT))
     frame_count = int(capture.get(cv2.CAP_PROP_FRAME_COUNT))  # có thể 0 hoặc ước lượng
 
     fps_note = ""
     if not fps or math.isnan(fps) or fps <= 0 or fps > 240:
         fps_note = f" (metadata FPS không hợp lệ: {fps!r}, dùng {FALLBACK_FPS})"
         fps = FALLBACK_FPS
-    return fps, width, height, frame_count, fps_note
+    return fps, frame_count, fps_note
 
 
 def choose_device():
@@ -229,7 +227,7 @@ def main():
     csv_file = None
     events_file = None
     try:
-        fps, width, height, meta_frames, fps_note = read_video_info(capture)
+        fps, meta_frames, fps_note = read_video_info(capture)
 
         # Đọc khung đầu tiên để chắc chắn video giải mã được và biết kích thước thật.
         ok, frame = capture.read()
@@ -342,7 +340,7 @@ def main():
     print(f"  Số khung đọc  : {frames_read}")
     print(f"  Số khung ghi  : {frames_written}")
     print(f"  Thời gian     : {elapsed:.2f} s")
-    print(f"  FPS xử lý     : {processing_fps:.2f} (sơ bộ, không phải phép đo chuẩn trong docs/EVALUATION.md)")
+    print(f"  FPS xử lý     : {processing_fps:.2f} (sơ bộ, chỉ để tham khảo)")
     print(f"  Số dòng track : {track_rows}")
     print(f"  Số ID khác nhau: {len(track_ids)} (không phải số xe đã đếm)")
     print(f"  Số lượt đếm   : {counts['grand_total']} "

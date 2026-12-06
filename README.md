@@ -14,7 +14,7 @@ VehicleVision nhận một video giao thông ghi sẵn từ camera cố định 
 - Theo dõi nhiều đối tượng bằng ByteTrack, mỗi phương tiện có một ID.
 - Đếm lượt vượt một đoạn vạch ảo hữu hạn, mỗi ID tối đa một lần, thống kê theo loại xe.
 - Xuất video có chú thích, `tracks.csv`, `events.csv`, `counts.json`.
-- Đánh giá sai số đếm (MAE, MAPE, precision/recall mức sự kiện) và tốc độ xử lý.
+- Đánh giá sai số đếm so với số đếm thủ công (MAE, MBE, MAPE), trên tổng số và theo loại xe.
 
 ## Roadmap
 
@@ -24,7 +24,7 @@ VehicleVision nhận một video giao thông ghi sẵn từ camera cố định 
 - [x] Đếm lượt vượt vạch
 - [x] Xuất tệp thống kê CSV/JSON
 - [x] Kiểm thử logic đếm
-- [ ] Đánh giá độ chính xác và tốc độ
+- [x] Đánh giá độ chính xác đếm
 
 ## Công nghệ
 
@@ -45,9 +45,11 @@ Môi trường phát triển: Windows 11, NVIDIA RTX 3050 Ti Laptop GPU (4 GB).
 VehicleVision/
 ├── main.py            # chương trình chính: xử lý video
 ├── counter.py         # logic đếm lượt vượt vạch
+├── evaluate.py        # so sánh số đếm với ground truth, tính chỉ số
 ├── test_yolo.py       # kiểm tra nhanh mô hình trên ảnh mẫu
 ├── tests/
-│   └── test_counter.py  # unit test cho logic đếm
+│   ├── test_counter.py  # unit test cho logic đếm
+│   └── test_evaluate.py # unit test cho phần tính chỉ số
 ├── requirements.txt
 ├── docs/
 │   ├── DESIGN.md      # kiến trúc, quyết định kỹ thuật, thuật toán đếm
@@ -58,11 +60,10 @@ VehicleVision/
 │       ├── dev/       # video phát triển
 │       └── eval/      # video đánh giá
 └── results/
-    ├── demo/          # video kết quả minh họa
-    ├── figures/       # ảnh chụp minh họa và biểu đồ số liệu
-    ├── baseline/      # kết quả cấu hình chuẩn trên các video đánh giá
-    ├── experiments/   # kết quả các thí nghiệm
-    └── metrics.csv    # bảng tổng hợp chỉ số
+    ├── baseline/      # counts.json, events.csv của từng video đánh giá
+    ├── figures/       # ảnh chụp video kết quả
+    ├── metrics.csv    # G, P, sai số theo video và theo lớp
+    └── summary.csv    # MAE, MBE, MAPE
 ```
 
 Repository không chứa video đầu vào; video được tải từ nguồn công khai (xem mục Dữ liệu) và xử lý trên máy cục bộ. Kết quả của mỗi lần chạy được ghi vào `outputs/` (không lưu trong repository). Các kết quả dùng trong đánh giá và trình bày được lưu trong `results/`.
@@ -109,7 +110,13 @@ Chương trình đọc lại video đầu ra để xác nhận đủ số khung.
 
 `test_yolo.py` chạy mô hình trên một ảnh mẫu để kiểm tra nhanh môi trường.
 
-Unit test cho logic đếm chạy trên tọa độ tổng hợp, không cần mô hình hay GPU:
+So sánh kết quả đếm với ground truth (`data/ground_truth/gt_counts.csv`) và ghi `results/metrics.csv`, `results/summary.csv`; cách chạy đầy đủ trên các video đánh giá ở [docs/EVALUATION.md](docs/EVALUATION.md), mục 5:
+
+```powershell
+.\.venv\Scripts\python.exe evaluate.py results\baseline
+```
+
+Unit test cho logic đếm và phần tính chỉ số chạy trên dữ liệu tổng hợp, không cần mô hình hay GPU:
 
 ```powershell
 .\.venv\Scripts\python.exe -m pytest tests -v
@@ -121,7 +128,15 @@ Video đầu vào là video giao thông ghi sẵn, camera cố định, lấy t�
 
 ## Kết quả
 
-Video kết quả minh họa nằm trong `results/demo/`, ảnh chụp minh họa và biểu đồ trong `results/figures/`, số liệu chi tiết trong `results/baseline/`, `results/experiments/` và `results/metrics.csv`. Phân tích kết quả được trình bày trong [docs/EVALUATION.md](docs/EVALUATION.md).
+Trên ba video đánh giá (144 lượt vượt vạch đếm thủ công), hệ thống đếm được 139 lượt: MAE 1,67 xe mỗi video, MAPE 5,4 %, sai số từng video từ 0 % đến −12,5 %. Sai số theo loại xe lớn hơn (MAPE 29,2 %), do xe máy ở xa bị bỏ sót và một số minibus, xe van chở hàng được đếm thành `car`. Số liệu chi tiết trong `results/baseline/`, `results/metrics.csv`, `results/summary.csv`; phân tích và giới hạn trong [docs/EVALUATION.md](docs/EVALUATION.md).
+
+Ảnh chụp từ video kết quả trên ba video đánh giá: khung bao kèm ID, lớp và confidence; chấm đỏ là điểm tham chiếu; đường vàng là vạch đếm; bảng góc trên bên trái là số lượt đếm theo loại xe tính từ đầu video.
+
+![movits_3](results/figures/movits_3.jpg)
+![oran_back](results/figures/oran_back.jpg)
+![oran_twoway](results/figures/oran_twoway.jpg)
+
+Ảnh được tạo từ video của bộ dữ liệu MoVITS và Vehicles traffic recordings dataset on public road (CC BY 4.0, xem mục Giấy phép và ghi nguồn).
 
 ## Giấy phép và ghi nguồn
 
@@ -142,4 +157,4 @@ Dự án sử dụng Ultralytics theo giấy phép AGPL-3.0. Mô hình phát hi�
 ## Tài liệu
 
 - [docs/DESIGN.md](docs/DESIGN.md): kiến trúc, quyết định kỹ thuật, thuật toán đếm, định dạng đầu ra.
-- [docs/EVALUATION.md](docs/EVALUATION.md): dữ liệu, ground truth, chỉ số đánh giá, thí nghiệm, kết quả.
+- [docs/EVALUATION.md](docs/EVALUATION.md): dữ liệu, ground truth, chỉ số đánh giá, kết quả.

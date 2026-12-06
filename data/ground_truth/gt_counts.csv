@@ -1,0 +1,4 @@
+video,frame_start,frame_end,car,motorcycle,bus,truck,ghi_chu
+movits_3,1,2182,20,3,0,1,
+oran_back,1,3336,56,0,4,8,1 xe đạp qua vạch không tính (ngoài 4 lớp)
+oran_twoway,251,3024,48,2,2,0,

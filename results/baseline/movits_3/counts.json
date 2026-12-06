@@ -1,0 +1,46 @@
+{
+  "grand_total": 21,
+  "by_class": {
+    "car": 20,
+    "motorcycle": 0,
+    "bus": 0,
+    "truck": 1
+  },
+  "recrossings": 0,
+  "config": {
+    "video": "data\\videos\\eval\\movits_3.avi",
+    "model": "yolo26n.pt",
+    "conf": 0.35,
+    "tracker": "bytetrack.yaml",
+    "tracker_params": {
+      "tracker_type": "bytetrack",
+      "track_high_thresh": 0.35,
+      "track_low_thresh": 0.1,
+      "new_track_thresh": 0.35,
+      "track_buffer": 30,
+      "match_thresh": 0.8,
+      "fuse_score": true
+    },
+    "versions": {
+      "python": "3.14.0",
+      "ultralytics": "8.4.182",
+      "torch": "2.13.0+cu132",
+      "opencv": "5.0.0"
+    },
+    "line": {
+      "a": [
+        970.0,
+        840.0
+      ],
+      "b": [
+        1610.0,
+        840.0
+      ]
+    },
+    "margin_px": 5.0,
+    "max_gap_frames": 30,
+    "frames": 2182,
+    "fps": 25.0,
+    "processing_time_s": 190.713
+  }
+}

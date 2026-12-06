@@ -1,0 +1,3 @@
+run,unit,N,MAE,MBE,MAPE_pct,N_valid
+results\baseline,video,3,1.67,-1.67,5.4,3
+results\baseline,video_class,12,1.42,-0.42,29.2,9
